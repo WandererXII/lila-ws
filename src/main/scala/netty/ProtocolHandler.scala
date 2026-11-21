@@ -46,16 +46,18 @@ final private class ProtocolHandler(
     val promise = Promise[Client]()
     channel.attr(key.client).set(promise.future)
     clients ! Clients.Start(endpoint.behavior(emitToChannel(channel)), promise)
-    channel.closeFuture.addListener(new GenericFutureListener[NettyFuture[Void]] {
-      def operationComplete(f: NettyFuture[Void]): Unit =
-        promise.future foreach { client => clients ! Clients.Stop(client) }
-    })
+    channel.closeFuture
+      .addListener(new GenericFutureListener[NettyFuture[Void]] {
+        def operationComplete(f: NettyFuture[Void]): Unit =
+          promise.future foreach { client => clients ! Clients.Stop(client) }
+      })
+      .unit
   }
 
   private def emitToChannel(channel: Channel): ClientEmit =
     in => {
-      if (in == ipc.ClientIn.Disconnect) terminateConnection(channel)
-      else channel.writeAndFlush(new TextWebSocketFrame(in.write))
+      if (in == ipc.ClientIn.Disconnect) terminateConnection(channel).unit
+      else channel.writeAndFlush(new TextWebSocketFrame(in.write)).unit
     }
 
   // nicely terminate an ongoing connection
@@ -68,26 +70,26 @@ final private class ProtocolHandler(
       // sending/receiving the response.
       case _: IOException =>
         Monitor.websocketError("io")
-        ctx.close()
+        ctx.close().unit
       case _: WebSocketHandshakeException =>
         Monitor.websocketError("handshake")
         RequestHandler.sendErrorResponse(ctx, HttpVersion.HTTP_1_1, HttpResponseStatus.BAD_REQUEST)
       case e: CorruptedWebSocketFrameException
           if Option(e.getMessage).exists(_ startsWith "Max frame length") =>
         Monitor.websocketError("frameLength")
-        ctx.close()
+        ctx.close().unit
       case _: CorruptedWebSocketFrameException =>
         Monitor.websocketError("corrupted")
-        ctx.close()
+        ctx.close().unit
       case _: TooLongFrameException =>
         Monitor.websocketError("uriTooLong")
-        ctx.close()
+        ctx.close().unit
       case e: IllegalArgumentException
           if Option(e.getMessage).exists(
             _ contains "Header value contains a prohibited character",
           ) =>
         Monitor.websocketError("headerIllegalChar")
-        ctx.close()
+        ctx.close().unit
       case _ =>
         Monitor.websocketError("other")
         super.exceptionCaught(ctx, cause)

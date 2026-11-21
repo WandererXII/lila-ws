@@ -46,8 +46,8 @@ object SimulClientActor {
           case ctrl: ClientCtrl => socketControl(state.site, ctrl)
 
           // default receive (site)
-          case msg: ClientOutSite =>
-            val siteState = globalReceive(state.site, deps, ctx, msg)
+          case siteMsg: ClientOutSite =>
+            val siteState = globalReceive(state.site, deps, ctx, siteMsg)
             if (siteState == state.site) Behaviors.same
             else apply(state.copy(site = siteState), deps)
 

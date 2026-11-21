@@ -32,12 +32,13 @@ final private class FrameHandler(implicit ec: ExecutionContext)
             ctx.channel
               .writeAndFlush(new CloseWebSocketFrame(1008, "rate limit exceeded"))
               .addListener(ChannelFutureListener.CLOSE)
+              .unit
           } else
             ClientOut parse txt foreach {
 
               case ClientOut.Unexpected(msg) =>
                 Monitor.clientOutUnexpected.increment()
-                logger.info(s"Unexpected $msg")
+                logger.info(s"Unexpected ${msg.toString}")
 
               case ClientOut.WrongHole =>
                 Monitor.clientOutWrongHole.increment()
@@ -49,7 +50,7 @@ final private class FrameHandler(implicit ec: ExecutionContext)
                       case Some(client) => client foreach (_ ! out)
                       case None         => clientFu foreach (_ ! out)
                     }
-                  case None => logger.warn(s"No client actor to receive $out")
+                  case None => logger.warn(s"No client actor to receive ${out.toString}")
                 }
               }
             }

@@ -3,6 +3,7 @@ package lila.ws
 import java.util.TreeSet
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.locks.ReentrantLock
+import scala.annotation.tailrec
 import scala.concurrent.ExecutionContext
 import scala.concurrent.Future
 import scala.jdk.CollectionConverters._
@@ -65,15 +66,19 @@ final class SocialGraph(mongo: Mongo, config: Config) {
     // Try to find an existing or empty slot between hash and
     // hash + MaxStride.
     val hash = fxhash32(id) & slotsMask
-    for (s <- hash to (hash + SocialGraph.MaxStride)) {
-      val slot = s & slotsMask
-      read(slot) match {
-        case None                                => return NewSlot(slot)
-        case Some(existing) if existing.id == id =>
-          return ExistingSlot(slot, existing)
-        case _ =>
+    val last = hash + SocialGraph.MaxStride
+
+    @tailrec
+    def findExistingOrEmpty(s: Int): Option[Slot] =
+      if (s > last) None
+      else {
+        val slot = s & slotsMask
+        read(slot) match {
+          case None                                => Some(NewSlot(slot))
+          case Some(existing) if existing.id == id => Some(ExistingSlot(slot, existing))
+          case _                                   => findExistingOrEmpty(s + 1)
+        }
       }
-    }
 
     // If no existing or empty slot is available, try to replace an
     // offline slot. If someone is watching the offline slot, and that
@@ -81,21 +86,25 @@ final class SocialGraph(mongo: Mongo, config: Config) {
     // is lost.
     // Do not replace exceptSlot. This can be used so that a followed user
     // does not replace its follower.
-    for (s <- hash to (hash + SocialGraph.MaxStride)) {
-      val slot = s & slotsMask
-      read(slot) match {
-        case None                                => return NewSlot(slot)
-        case Some(existing) if existing.id == id =>
-          return ExistingSlot(slot, existing)
-        case Some(existing) if !existing.meta.online && slot != exceptSlot =>
-          return freeSlot(slot)
-        case _ =>
+    @tailrec
+    def findReplaceable(s: Int): Option[Slot] =
+      if (s > last) None
+      else {
+        val slot = s & slotsMask
+        read(slot) match {
+          case None                                => Some(NewSlot(slot))
+          case Some(existing) if existing.id == id => Some(ExistingSlot(slot, existing))
+          case Some(existing) if !existing.meta.online && slot != exceptSlot =>
+            Some(freeSlot(slot))
+          case _ => findReplaceable(s + 1)
+        }
       }
-    }
 
-    // The hashtable is full. Overwrite a random entry.
-    val slot = if (hash != exceptSlot) hash else (hash + 1) & slotsMask
-    freeSlot(slot)
+    findExistingOrEmpty(hash) orElse findReplaceable(hash) getOrElse {
+      // The hashtable is full. Overwrite a random entry.
+      val slot = if (hash != exceptSlot) hash else (hash + 1) & slotsMask
+      freeSlot(slot)
+    }
   }
 
   private def freeSlot(leftSlot: Int): NewSlot = {
@@ -189,16 +198,18 @@ final class SocialGraph(mongo: Mongo, config: Config) {
   }
 
   def subscribe(id: User.ID, client: Client): Unit =
-    subscribers.compute(id, (_, clients) => Option(clients).fold(Set(client))(_ + client))
+    subscribers.compute(id, (_, clients) => Option(clients).fold(Set(client))(_ + client)).unit
 
   def unsubscribe(id: User.ID, client: Client): Unit =
-    subscribers.computeIfPresent(
-      id,
-      (_, clients) => {
-        val remaining = clients - client
-        if (remaining.isEmpty) null else remaining
-      },
-    )
+    subscribers
+      .computeIfPresent(
+        id,
+        (_, clients) => {
+          val remaining = clients - client
+          if (remaining.isEmpty) null else remaining
+        },
+      )
+      .unit
 
   private[ws] def subscribedUsers: Int = subscribers.size
 
@@ -305,8 +316,8 @@ object SocialGraph {
   private class AdjacencyList {
     private val inner: TreeSet[Long] = new TreeSet()
 
-    def add(a: Int, b: Int): Unit    = inner.add(AdjacencyList.makePair(a, b))
-    def remove(a: Int, b: Int): Unit = inner.remove(AdjacencyList.makePair(a, b))
+    def add(a: Int, b: Int): Unit    = inner.add(AdjacencyList.makePair(a, b)).unit
+    def remove(a: Int, b: Int): Unit = inner.remove(AdjacencyList.makePair(a, b)).unit
     def has(a: Int, b: Int): Boolean = inner.contains(AdjacencyList.makePair(a, b))
 
     def read(a: Int): List[Int] =

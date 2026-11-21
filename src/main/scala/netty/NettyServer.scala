@@ -54,7 +54,7 @@ final class NettyServer(
             pipeline.addLast(new HttpObjectAggregator(4096))
             pipeline.addLast(new RequestHandler(router.apply))
             pipeline.addLast(new ProtocolHandler(clients))
-            pipeline.addLast(new FrameHandler)
+            pipeline.addLast(new FrameHandler).unit
           }
         })
 
@@ -67,7 +67,7 @@ final class NettyServer(
       logger.info(s"Closed $port")
     } finally {
       bossGroup.shutdownGracefully()
-      workerGroup.shutdownGracefully()
+      workerGroup.shutdownGracefully().unit
     }
 
   }

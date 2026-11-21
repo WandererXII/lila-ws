@@ -37,7 +37,7 @@ object KeepAlive {
 
     private val rooms = java.util.concurrent.ConcurrentHashMap.newKeySet[RoomId]()
 
-    def apply(roomId: RoomId): Unit = rooms.add(roomId)
+    def apply(roomId: RoomId): Unit = rooms.add(roomId).unit
 
     // ids are either included in this batch or kept for the next one
     // None when there is nothing to send: an empty batch would be written as "-"

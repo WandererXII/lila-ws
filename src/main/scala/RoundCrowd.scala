@@ -19,38 +19,44 @@ final class RoundCrowd(
   private val rounds = new ConcurrentHashMap[RoomId, RoundState](4096)
 
   def connect(roomId: RoomId, user: Option[User], player: Option[Color]): Unit =
-    rounds.compute(
-      roomId,
-      (_, cur) => {
-        val round = Option(cur).getOrElse(RoundState()).connect(user, player)
-        publish(roomId, round)
-        round
-      },
-    )
+    rounds
+      .compute(
+        roomId,
+        (_, cur) => {
+          val round = Option(cur).getOrElse(RoundState()).connect(user, player)
+          publish(roomId, round)
+          round
+        },
+      )
+      .unit
 
   def disconnect(roomId: RoomId, user: Option[User], player: Option[Color]): Unit = {
-    rounds.computeIfPresent(
-      roomId,
-      (_, round) => {
-        val newRound = round.disconnect(user, player)
-        publish(roomId, newRound)
-        if (newRound.isEmpty) null else newRound
-      },
-    )
+    rounds
+      .computeIfPresent(
+        roomId,
+        (_, round) => {
+          val newRound = round.disconnect(user, player)
+          publish(roomId, newRound)
+          if (newRound.isEmpty) null else newRound
+        },
+      )
+      .unit
   }
 
   def botOnline(roomId: RoomId, color: Color, online: Boolean): Unit =
-    rounds.compute(
-      roomId,
-      (_, cur) => {
-        Option(cur).getOrElse(RoundState()).botOnline(color, online) match {
-          case None        => cur
-          case Some(round) =>
-            publish(roomId, round)
-            if (round.isEmpty) null else round
-        }
-      },
-    )
+    rounds
+      .compute(
+        roomId,
+        (_, cur) => {
+          Option(cur).getOrElse(RoundState()).botOnline(color, online) match {
+            case None        => cur
+            case Some(round) =>
+              publish(roomId, round)
+              if (round.isEmpty) null else round
+          }
+        },
+      )
+      .unit
 
   def getUsers(roomId: RoomId): Set[User.ID] =
     Option(rounds get roomId).fold(Set.empty[User.ID])(_.room.users.keySet)

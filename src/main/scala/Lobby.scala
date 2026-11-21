@@ -55,23 +55,27 @@ object Lobby {
 
     // Enqueue inside compute so the count transition and its event are ordered together.
     def connect(sri: Sri, userId: Option[User.ID]): Unit =
-      sockets.compute(
-        sri,
-        (_, count) => {
-          batch(Connect(sri, userId))
-          if (count == null) 1 else count + 1
-        },
-      )
+      sockets
+        .compute(
+          sri,
+          (_, count) => {
+            batch(Connect(sri, userId))
+            if (count == null) 1 else count + 1
+          },
+        )
+        .unit
 
     def disconnect(sri: Sri): Unit =
-      sockets.computeIfPresent(
-        sri,
-        (_, count) =>
-          if (count <= 1) {
-            batch(Disconnect(sri))
-            null
-          } else count - 1,
-      )
+      sockets
+        .computeIfPresent(
+          sri,
+          (_, count) =>
+            if (count <= 1) {
+              batch(Disconnect(sri))
+              null
+            } else count - 1,
+        )
+        .unit
 
     def connections(sri: Sri): Int = Option(sockets get sri).fold(0)(_.intValue)
 

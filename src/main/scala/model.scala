@@ -19,7 +19,7 @@ object User {
 
 object Game {
   case class Id(value: String) extends AnyVal with StringValue {
-    def full(playerId: PlayerId) = FullId(s"$value$playerId")
+    def full(playerId: PlayerId) = FullId(s"$value${playerId.value}")
   }
   case class FullId(value: String) extends AnyVal with StringValue {
     def gameId   = Id(value take 8)

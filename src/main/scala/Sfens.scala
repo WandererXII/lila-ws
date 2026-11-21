@@ -49,21 +49,23 @@ object Sfens {
 
   // move coming from the server
   def move(gameId: Game.Id, json: JsonString): Unit = {
-    games.computeIfPresent(
-      gameId,
-      (_, watched) => {
-        json.value match {
-          case MoveRegex(usiS, sfenS) =>
-            Usi(usiS).orElse(UciToUsi(usiS)).fold(watched) { lastUsi =>
-              val sfen = Sfen(sfenS)
-              val msg  = ClientIn.Sfen(gameId, lastUsi, sfen)
-              watched.clients foreach { _ ! msg }
-              watched.copy(position = Some(Position(lastUsi, sfen)))
-            }
-          case _ => watched
-        }
-      },
-    )
+    games
+      .computeIfPresent(
+        gameId,
+        (_, watched) => {
+          json.value match {
+            case MoveRegex(usiS, sfenS) =>
+              Usi(usiS).orElse(UciToUsi(usiS)).fold(watched) { lastUsi =>
+                val sfen = Sfen(sfenS)
+                val msg  = ClientIn.Sfen(gameId, lastUsi, sfen)
+                watched.clients foreach { _ ! msg }
+                watched.copy(position = Some(Position(lastUsi, sfen)))
+              }
+            case _ => watched
+          }
+        },
+      )
+      .unit
   }
 
   private val MoveRegex = """usi":"([^"]+)".+sfen":"([^"]+)""".r.unanchored

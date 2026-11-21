@@ -27,7 +27,7 @@ final private class RequestHandler(route: util.RequestHeader => Controller.Respo
     // to replace the endpoint while authentication is still pending.
     if (requested) {
       req.release()
-      ctx.close()
+      ctx.close().unit
     } else {
       requested = true
       pending = Some(req)
@@ -61,7 +61,7 @@ final private class RequestHandler(route: util.RequestHeader => Controller.Respo
                       HttpResponseStatus.INTERNAL_SERVER_ERROR
                   }
                   RequestHandler.sendErrorResponse(ctx, request.protocolVersion, status)
-                } finally request.release()
+                } finally request.release().unit
             }
           }
         })
@@ -92,7 +92,8 @@ private object RequestHandler {
       .addListener(new ChannelFutureListener {
         // Close from this context, bypassing the WebSocket handler's close frame
         // logic: this connection has not completed an upgrade.
-        def operationComplete(f: ChannelFuture): Unit = { ctx.close(); () }
+        def operationComplete(f: ChannelFuture): Unit = ctx.close().unit
       })
+      .unit
   }
 }

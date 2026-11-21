@@ -23,15 +23,15 @@ object Bus {
 
   object channel {
     def sri(s: Sri)               = s"sri/${s.value}"
-    def flag(f: Flag)             = s"flag/$f"
+    def flag(f: Flag)             = s"flag/${f.value}"
     val mlat                      = "mlat"
     val all                       = "all"
     val lobby                     = "lobby"
     val api                       = "api"
     def userTv(userId: User.ID)   = s"userTv/$userId"
-    def room(id: RoomId)          = s"room/$id"
+    def room(id: RoomId)          = s"room/${id.value}"
     def tourStanding(id: Tour.ID) = s"tour-standing/$id"
-    def externalChat(id: RoomId)  = s"external-chat/$id"
+    def externalChat(id: RoomId)  = s"external-chat/${id.value}"
   }
 
   def size                     = impl.size
@@ -40,6 +40,6 @@ object Bus {
   // distinct bus for internal events
   val internal = new util.EventBus[Any, Chan, PartialFunction[Any, Unit]](
     initialCapacity = 16,
-    publish = (listener, event) => listener lift event,
+    publish = (listener, event) => listener.lift(event).unit,
   )
 }

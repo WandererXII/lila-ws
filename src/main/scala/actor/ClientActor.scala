@@ -165,7 +165,7 @@ object ClientActor {
       user: Option[User],
   ) {
     def userId            = user.map(_.id)
-    override def toString = s"${user getOrElse "Anon"} $name"
+    override def toString = s"${user.fold("Anon")(_.id)} $name"
   }
 
   case class Deps(

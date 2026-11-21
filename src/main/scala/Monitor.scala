@@ -30,12 +30,14 @@ final class Monitor(
 
     if (useKamon) kamon.Kamon.init()
 
-    util.SafeSchedule.withFixedDelay(scheduler, "monitor.metrics", 5.seconds, 1949.millis) {
-      periodicMetrics()
-    }
+    util.SafeSchedule
+      .withFixedDelay(scheduler, "monitor.metrics", 5.seconds, 1949.millis) {
+        periodicMetrics()
+      }
+      .unit
   }
 
-  private def periodicMetrics() = {
+  private def periodicMetrics(): Unit = {
 
     val members = LilaWsServer.connections.get
     val rounds  = services.roundCrowd.size
@@ -50,7 +52,7 @@ final class Monitor(
     friendsSubscribedClients.update(services.friends.subscribedClients.toDouble)
     watchSize.update(Sfens.size.toDouble)
     busSize.update(Bus.size.toDouble)
-    busAllSize.update(Bus.sizeOf(_.all).toDouble)
+    busAllSize.update(Bus.sizeOf(_.all).toDouble).unit
   }
 }
 

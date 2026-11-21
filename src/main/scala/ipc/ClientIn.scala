@@ -59,8 +59,8 @@ object ClientIn {
 
   case class Versioned(json: JsonString, version: SocketVersion, troll: IsTroll)
       extends HasVersion {
-    lazy val full = Payload(JsonString(s"""{"v":$version,${json.value drop 1}"""))
-    lazy val skip = Payload(JsonString(s"""{"v":$version}"""))
+    lazy val full = Payload(JsonString(s"""{"v":${version.value},${json.value drop 1}"""))
+    lazy val skip = Payload(JsonString(s"""{"v":${version.value}}"""))
   }
 
   case class ExternalChat(json: JsonString, troll: IsTroll) extends ClientMsg
@@ -82,7 +82,7 @@ object ClientIn {
         "redirect",
         Json.obj(
           "id"  -> fullId.value,
-          "url" -> s"/$fullId",
+          "url" -> s"/${fullId.value}",
         ),
       )
     }
@@ -168,7 +168,7 @@ object ClientIn {
       data: JsonString,
   ) extends HasVersion {
     val full      = Payload(JsonString(cliMsg(tpe, data, version)))
-    lazy val skip = Payload(JsonString(s"""{"v":$version}"""))
+    lazy val skip = Payload(JsonString(s"""{"v":${version.value}}"""))
   }
   def roundTourStanding(data: JsonString) = payload("tourStanding", data)
 
@@ -226,7 +226,7 @@ object ClientIn {
     )
   private def cliMsg(t: String, data: JsonString): String = s"""{"t":"$t","d":${data.value}}"""
   private def cliMsg(t: String, data: JsonString, version: SocketVersion): String =
-    s"""{"t":"$t","v":$version,"d":${data.value}}"""
+    s"""{"t":"$t","v":${version.value},"d":${data.value}}"""
   private def cliMsg(t: String, int: Int): String      = s"""{"t":"$t","d":$int}"""
   private def cliMsg(t: String, bool: Boolean): String = s"""{"t":"$t","d":$bool}"""
   private def cliMsg(t: String): String                = s"""{"t":"$t"}"""

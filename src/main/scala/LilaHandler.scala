@@ -61,7 +61,7 @@ final class LilaHandler(
       lila.emit.site(LilaIn.ReqResponse(reqId, "See you on the other side"))
       lila.status.setOffline()
 
-    case msg => logger.warn(s"Unhandled site: $msg")
+    case msg => logger.warn(s"Unhandled site: ${msg.toString}")
   }
 
   private val lobbyHandler: Emit[LilaOut] = {
@@ -80,7 +80,7 @@ final class LilaHandler(
       pairings.foreach { case (sri, fullId) => publish(_ sri sri, ClientIn.LobbyPairing(fullId)) }
 
     case site: SiteOut => siteHandler(site)
-    case msg           => logger.warn(s"Unhandled lobby: $msg")
+    case msg           => logger.warn(s"Unhandled lobby: ${msg.toString}")
   }
 
   private val simulHandler: Emit[LilaOut] = {
@@ -100,7 +100,7 @@ final class LilaHandler(
 
   private val chatroomHandler: Emit[LilaOut] = {
     case LilaBoot => {
-      History.room.version(RoomId(Chatroom.lishogiChatroomId)) map { v =>
+      History.room.version(RoomId(Chatroom.lishogiChatroomId)) foreach { v =>
         lila.emit.chatroom(LilaIn.RoomSetVersions(List(v)))
       }
     }
@@ -193,10 +193,10 @@ final class LilaHandler(
         tellVersion(roomId, version, troll, payload)
         publish(_ externalChat roomId, ClientIn.ExternalChat(payload, troll))
       case TellRoom(roomId, payload) => publish(_ room roomId, ClientIn.Payload(payload))
-      case RoomStop(roomId)          => History.room.stop(roomId)
+      case RoomStop(roomId)          => History.room.stop(roomId).unit
 
       case site: SiteOut => siteHandler(site)
-      case msg           => logger.warn(s"Unhandled room: $msg")
+      case msg           => logger.warn(s"Unhandled room: ${msg.toString}")
     }
   }
 
@@ -220,6 +220,6 @@ final class LilaHandler(
     case Lila.chans.team.out      => teamHandler
     case Lila.chans.chatroom.out  => chatroomHandler
     case Lila.chans.challenge.out => challengeHandler
-    case chan                     => in => logger.warn(s"Unknown channel $chan sent $in")
+    case chan                     => in => logger.warn(s"Unknown channel $chan sent ${in.toString}")
   })
 }

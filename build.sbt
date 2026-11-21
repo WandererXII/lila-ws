@@ -44,39 +44,26 @@ Compile / packageDoc / publishArtifact := false
 Compile / run / javaOptions += "-Xmx128m"
 
 scalacOptions ++= Seq(
-  "-explaintypes",
   "-feature",
-  "-language:higherKinds",
+  "-unchecked",
   "-language:implicitConversions",
   "-language:postfixOps",
   "-Ymacro-annotations",
-  "-unchecked",
-  "-Xcheckinit",
-  // Linting options
-  "-Xlint:adapted-args",
-  "-Xlint:constant",
-  "-Xlint:delayedinit-select",
-  "-Xlint:deprecation",
-  "-Xlint:inaccessible",
-  "-Xlint:infer-any",
-  "-Xlint:missing-interpolator",
-  "-Xlint:nullary-unit",
-  "-Xlint:option-implicit",
-  "-Xlint:package-object-classes",
-  "-Xlint:poly-implicit-overload",
-  "-Xlint:private-shadow",
-  "-Xlint:stars-align",
-  "-Xlint:type-parameter-shadow",
-  // Warning options
+  // All lints
+  "-Xlint",
+  // All unused checks (adds patvars, explicits, synthetics)
+  "-Wunused",
   "-Wdead-code",
   "-Wextra-implicit",
-  "-Wunused:imports",
-  "-Wunused:patvars",
-  "-Wunused:privates",
-  "-Wunused:locals",
-  "-Wunused:explicits",
-  "-Wunused:implicits",
+  "-Wnumeric-widen",
+  "-Wmultiarg-infix",
+  "-Woctal-literal",
+  "-Wunnamed-boolean-literal",
+  "-Wperformance",
   "-Wmacros:after",
-  // "-Wvalue-discard",
+  "-Wvalue-discard",
+  "-Wtostring-interpolated",
+  // Too noisy:
+  // "-Wnonunit-statement"
   "-Werror",
 )

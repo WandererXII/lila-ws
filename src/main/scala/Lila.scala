@@ -109,12 +109,12 @@ final class Lila(config: Config)(implicit ec: ExecutionContext) {
       val path = msg.takeWhile(' '.!=)
       if (status.isOnline) {
         connIn.async.publish(chan.in, msg)
-        Monitor.redis.in(chan.in, path)
+        Monitor.redis.in(chan.in, path).unit
       } else if (in.critical) {
         buffer.enqueue(chan.in, msg)
-        Monitor.redis.queue(chan.in, path)
+        Monitor.redis.queue(chan.in, path).unit
       } else {
-        Monitor.redis.drop(chan.in, path)
+        Monitor.redis.drop(chan.in, path).unit
       }
     }
 

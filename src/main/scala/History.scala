@@ -10,10 +10,12 @@ final class History[K <: StringValue, V <: ipc.ClientIn.HasVersion](
   private val histories = new ConcurrentHashMap[String, List[V]](initialCapacity)
 
   def add(key: K, event: V): Unit =
-    histories.compute(
-      key.toString,
-      (_, cur) => event :: Option(cur).getOrElse(Nil).take(historySize),
-    )
+    histories
+      .compute(
+        key.toString,
+        (_, cur) => event :: Option(cur).getOrElse(Nil).take(historySize),
+      )
+      .unit
 
   def getFrom(key: K, versionOpt: Option[SocketVersion]): Option[List[V]] = {
     val allEvents = histories.getOrDefault(key.toString, Nil)

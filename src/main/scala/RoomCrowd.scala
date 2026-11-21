@@ -16,24 +16,28 @@ final class RoomCrowd(
   private val rooms = new ConcurrentHashMap[RoomId, RoomState](1024)
 
   def connect(roomId: RoomId, user: Option[User]): Unit =
-    rooms.compute(
-      roomId,
-      (_, cur) => {
-        val room = Option(cur).getOrElse(RoomState()) connect user
-        publish(roomId, room)
-        room
-      },
-    )
+    rooms
+      .compute(
+        roomId,
+        (_, cur) => {
+          val room = Option(cur).getOrElse(RoomState()) connect user
+          publish(roomId, room)
+          room
+        },
+      )
+      .unit
 
   def disconnect(roomId: RoomId, user: Option[User]): Unit = {
-    rooms.computeIfPresent(
-      roomId,
-      (_, room) => {
-        val newRoom = room disconnect user
-        publish(roomId, newRoom)
-        if (newRoom.isEmpty) null else newRoom
-      },
-    )
+    rooms
+      .computeIfPresent(
+        roomId,
+        (_, room) => {
+          val newRoom = room disconnect user
+          publish(roomId, newRoom)
+          if (newRoom.isEmpty) null else newRoom
+        },
+      )
+      .unit
   }
 
   def getUsers(roomId: RoomId): Set[User.ID] =

@@ -10,11 +10,11 @@ object Impersonations {
 
   def apply(user: User.ID, by: Option[User.ID]): Unit =
     by match {
-      case Some(modId) => all.updateAndGet(_ + (modId -> user))
+      case Some(modId) => all.updateAndGet(_ + (modId -> user)).unit
       case None        =>
         all.updateAndGet { m =>
           (m collectFirst { case (modId, u) if u == user => modId }).fold(m)(m - _)
-        }
+        }.unit
     }
 
   def get(modId: ModId): Option[User.ID] = all.get get modId
