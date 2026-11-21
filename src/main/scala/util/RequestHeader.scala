@@ -28,9 +28,6 @@ final class RequestHeader(uri: String, req: HttpHeaders) {
   def queryParameter(name: String): Option[String] =
     Option(query.parameters.get(name)).map(_ get 0).filter(_.nonEmpty)
 
-  def queryParameterInt(name: String): Option[Int] =
-    queryParameter(name) flatMap (_.toIntOption)
-
   def userAgent: String = header(HttpHeaderNames.USER_AGENT) getOrElse ""
 
   def origin: Option[String] = header(HttpHeaderNames.ORIGIN)

@@ -238,10 +238,6 @@ object LilaOut {
                 if (f contains 'b') Some(shogi.Sente)
                 else if (f contains 'w') Some(shogi.Gote)
                 else None,
-              moveBy =
-                if (f contains 'W') Some(shogi.Gote)
-                else if (f contains 'B') Some(shogi.Sente)
-                else None,
               troll = f contains 't',
             )
             RoundVersion(Game.Id(roomId), SocketVersion(sv), flags, tpe, JsonString(data))

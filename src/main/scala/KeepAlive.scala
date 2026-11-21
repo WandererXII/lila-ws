@@ -33,8 +33,6 @@ final class KeepAlive(lila: Lila, scheduler: Scheduler)(implicit ec: ExecutionCo
 
 object KeepAlive {
 
-  type Seconds = Int
-
   final class AliveRooms {
 
     private val rooms = java.util.concurrent.ConcurrentHashMap.newKeySet[RoomId]()

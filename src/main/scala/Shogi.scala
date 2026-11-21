@@ -2,7 +2,6 @@ package lila.ws
 
 import play.api.libs.json._
 
-import shogi.Pos
 import shogi.format.forsyth.Sfen
 import shogi.format.usi.Usi
 import shogi.format.usi.UsiCharPair
@@ -46,7 +45,6 @@ object Shogi {
     implicit val usiCharPairWrite: Writes[UsiCharPair] = Writes[UsiCharPair] { ucp =>
       JsString(ucp.toString)
     }
-    implicit val posWrite: Writes[Pos]             = Writes[Pos] { pos => JsString(pos.key) }
     implicit val chapterIdWrite: Writes[ChapterId] = Writes[ChapterId] { ch => JsString(ch.value) }
   }
 }

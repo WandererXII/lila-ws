@@ -97,7 +97,6 @@ object Monitor {
       .increment()
 
   object redis {
-    val publishTime                    = Kamon.timer("redis.publish.time").withoutTags()
     private val countIn                = Kamon.counter("redis.in")
     private val countOut               = Kamon.counter("redis.out")
     def in(chan: String, path: String) =

@@ -35,9 +35,6 @@ final class RateLimit(
 
 object RateLimit {
 
-  type Charge = Cost => Unit
-  type Cost   = Int
-
   private def nowMillis = System.currentTimeMillis()
 
   private val logger = Logger(getClass)

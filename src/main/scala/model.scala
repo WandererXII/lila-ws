@@ -58,21 +58,11 @@ object Simul {
   type ID = String
 }
 
-case class Simul(id: Simul.ID) extends AnyVal
-
 object Tour {
   type ID = String
 }
 
-case class Tour(id: Tour.ID) extends AnyVal
-
 object Study {
-  type ID = String
-}
-
-case class Study(id: Study.ID) extends AnyVal
-
-object Chat {
   type ID = String
 }
 
@@ -92,12 +82,9 @@ object Challenge {
   case object Open                extends Challenger
 }
 
-case class Chat(id: Chat.ID) extends AnyVal
-
 case class Sri(value: String) extends AnyVal with StringValue
 
 object Sri {
-  type Str = String
   def random                         = Sri(util.Util.random string 12)
   private val validRegex             = """^[\w-]{1,64}$""".r
   def from(str: String): Option[Sri] =
@@ -135,13 +122,10 @@ object RoomId {
   def apply(v: StringValue): RoomId = RoomId(v.value)
 }
 
-case class ReqId(value: Int) extends AnyVal with IntValue
-
 case class RoundEventFlags(
     watcher: Boolean,
     owner: Boolean,
     player: Option[shogi.Color],
-    moveBy: Option[shogi.Color],
     troll: Boolean,
 )
 

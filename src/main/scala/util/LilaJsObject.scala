@@ -17,9 +17,6 @@ final class LilaJsObject(private val js: JsObject) extends AnyVal {
   def obj(key: String): Option[JsObject] =
     (js \ key).asOpt[JsObject]
 
-  def get[A: Reads](key: String): Option[A] =
-    (js \ key).asOpt[A]
-
   def add(pair: (String, Boolean)): JsObject =
     if (pair._2) js + (pair._1 -> JsBoolean(true))
     else js
