@@ -13,7 +13,7 @@ object Shogi {
   def apply(req: ClientOut.AnaUsi): ClientIn = {
     Monitor.time(_.shogiMoveTime) {
       shogi
-        .Game(Some(req.sfen), req.variant)(req.usi)
+        .Position(Some(req.sfen), req.variant)(req.usi)
         .toOption
         .map(makeNode(_, req.usi, req.path, req.chapterId))
         .getOrElse(ClientIn.StepFailure)
@@ -21,19 +21,18 @@ object Shogi {
   }
 
   private def makeNode(
-      game: shogi.Game,
+      pos: shogi.Position,
       usi: Usi,
       path: Path,
       chapterId: Option[ChapterId],
   ): ClientIn.Node = {
-    val sfen = game.toSfen
     ClientIn.Node(
       path = path,
-      id = UsiCharPair(usi, game.variant),
-      ply = game.plies,
+      id = UsiCharPair(usi, pos.variant),
+      ply = pos.plies,
       usi = usi,
-      sfen = sfen,
-      check = game.situation.check,
+      sfen = pos.toSfen,
+      check = pos.check,
       chapterId = chapterId,
     )
   }

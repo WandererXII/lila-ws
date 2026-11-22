@@ -35,7 +35,7 @@ libraryDependencies ++= Seq(
   "io.kamon"                   %% "kamon-system-metrics" % kamonVersion,
   "com.softwaremill.macwire"   %% "macros"               % "2.6.7" % "provided",
   "com.roundeights"            %% "hasher"               % "1.2.1",
-  "io.github.wandererxii"      %% "scalashogi"           % "13.2.0",
+  "io.github.wandererxii"      %% "scalashogi"           % "14.0.0",
 )
 
 Compile / doc / sources                := Seq.empty

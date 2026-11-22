@@ -6,9 +6,7 @@ import scala.util.Try
 
 import play.api.libs.json._
 
-import shogi.Centis
 import shogi.Color
-import shogi.LagMetrics
 import shogi.format.forsyth.Sfen
 import shogi.format.usi.UciToUsi
 import shogi.format.usi.Usi
@@ -200,11 +198,14 @@ object ClientOut {
 
   private def dataVariant(d: JsObject): Variant = Variant.orDefault(d str "variant" getOrElse "")
 
+  private def millisToCentis(millis: Int): Int = math.round(millis.toDouble / 10.0).toInt
+
+  // "l"/"lag" is in milliseconds, "s" is in centiseconds encoded in base 36
   private def parseLag(d: JsObject) =
     LagMetrics(
-      d.int("l") orElse d.int("lag") map Centis.ofMillis,
+      d.int("l") orElse d.int("lag") map millisToCentis,
       d.str("s") flatMap { v =>
-        Try(Centis(Integer.parseInt(v, 36))).toOption
+        Try(Integer.parseInt(v, 36)).toOption
       },
     )
 }

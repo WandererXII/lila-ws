@@ -3,9 +3,7 @@ package ipc
 
 import play.api.libs.json._
 
-import shogi.Centis
 import shogi.Color
-import shogi.LagMetrics
 import shogi.format.usi.Usi
 
 sealed trait LilaIn {
@@ -98,7 +96,8 @@ object LilaIn {
 
   case class TellRoomSri(roomId: RoomId, tellSri: TellSri) extends Study with Round with Tour {
     import tellSri._
-    def write = s"tell/room/sri ${roomId.value} ${sri.value} ${optional(userId)} ${Json.stringify(payload)}"
+    def write =
+      s"tell/room/sri ${roomId.value} ${sri.value} ${optional(userId)} ${Json.stringify(payload)}"
   }
 
   case class RoomSetVersions(versions: Iterable[(String, SocketVersion)]) extends AnyRoom {
@@ -124,9 +123,9 @@ object LilaIn {
 
   case class RoundMove(fullId: Game.FullId, usi: Usi, ply: Int, blur: Boolean, lag: LagMetrics)
       extends Round {
-    private def centis(c: Option[Centis]) = optional(c.map(_.centis.toString))
-    def write                             =
-      s"r/move ${fullId.value} ${usi.usi} $ply ${boolean(blur)} ${centis(lag.clientLag)} ${centis(lag.clientStepTime)}"
+    private def centis(c: Option[Int]) = optional(c.map(_.toString))
+    def write                          =
+      s"r/move ${fullId.value} ${usi.usi} $ply ${boolean(blur)} ${centis(lag.clientLagCentis)} ${centis(lag.clientStepTimeCentis)}"
     override def critical = true
   }
 

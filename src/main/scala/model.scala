@@ -130,3 +130,9 @@ case class RoundEventFlags(
 )
 
 case class UserTv(value: User.ID) extends AnyVal with StringValue
+
+// both values are in centiseconds
+case class LagMetrics(
+    clientLagCentis: Option[Int],
+    clientStepTimeCentis: Option[Int],
+)
