@@ -168,8 +168,8 @@ final class Controller(
 
   def team(id: Team.ID, req: RequestHeader) =
     WebSocket(req) { sri => user =>
-      mongo.teamExists(id) zip mongo.troll.is(user) map {
-        case (true, isTroll) =>
+      mongo.teamView(id, user) zip mongo.troll.is(user) map {
+        case (Some(true), isTroll) =>
           endpoint(
             name = "team",
             behavior = (emit: ClientEmit) =>
@@ -179,7 +179,9 @@ final class Controller(
             credits = 30,
             interval = 20.seconds,
           )
-        case _ => notFound
+        // not allowed to use the team chat: plain site socket, without the team room
+        case (Some(false), _) => siteEndpoint(req, sri, user)
+        case _                => notFound
       }
     }
 

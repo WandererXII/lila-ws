@@ -56,6 +56,7 @@ final class Mongo(config: Config)(implicit executionContext: ExecutionContext) {
   def challengeColl                   = collNamed("challenge")
   def relationColl                    = collNamed("relation")
   def teamColl                        = collNamed("team")
+  def teamMemberColl                  = collNamed("team_member")
   def studyColl                       = studyDb.map(_ collection "study")(parasitic)
 
   def security[A](f: BSONCollection => Future[A]): Future[A] = securityColl flatMap f
@@ -65,7 +66,33 @@ final class Mongo(config: Config)(implicit executionContext: ExecutionContext) {
 
   def simulExists(id: Simul.ID): Future[Boolean] = simulColl flatMap idExists(id)
 
-  def teamExists(id: Simul.ID): Future[Boolean] = teamColl flatMap idExists(id)
+  // None if the team doesn't exist, else whether the user may use its chat
+  def teamView(id: Team.ID, user: Option[User]): Future[Option[Boolean]] =
+    teamColl flatMap {
+      _.find(
+        selector = BSONDocument("_id" -> id),
+        projection = Some(BSONDocument("chat" -> true, "leaders" -> true, "enabled" -> true)),
+      ).one[BSONDocument]
+    } flatMap {
+      case None      => Future successful None
+      case Some(doc) =>
+        user.fold(Future successful false) { u =>
+          doc.getAsOpt[Int]("chat") match {
+            case Some(Team.ChatFor.LEADERS) =>
+              if (doc.getAsOpt[List[User.ID]]("leaders").exists(_ contains u.id))
+                Future successful true
+              else isChatMod(u)
+            // members of disabled teams don't count as members in lila
+            case Some(Team.ChatFor.MEMBERS) if doc.getAsOpt[Boolean]("enabled") contains true =>
+              teamMemberColl flatMap idExists(s"${u.id}@$id") flatMap {
+                case true => Future successful true
+                case _    => isChatMod(u)
+              }
+            case Some(Team.ChatFor.MEMBERS) => isChatMod(u)
+            case _                          => Future successful false
+          }
+        } map Some.apply
+    }
 
   def tourExists(id: Simul.ID): Future[Boolean] = tourColl flatMap idExists(id)
 
@@ -83,6 +110,15 @@ final class Mongo(config: Config)(implicit executionContext: ExecutionContext) {
           ),
         )
       }
+    }
+
+  // Whether the user has lila's ChatTimeout permission (lila's isGranted(_.ChatTimeout)).
+  private def isChatMod(user: User): Future[Boolean] =
+    userColl flatMap {
+      exists(
+        _,
+        BSONDocument("_id" -> user.id, "roles" -> BSONDocument("$in" -> Mongo.chatModRoles)),
+      )
     }
 
   def studyExists(id: Study.ID): Future[Boolean] = studyColl flatMap idExists(id)
@@ -285,6 +321,17 @@ final class Mongo(config: Config)(implicit executionContext: ExecutionContext) {
 object Mongo {
 
   type IdFilter = Iterable[String] => Future[Set[String]]
+
+  // `roles` values (lila's Permission.dbKey) whose permission set includes ChatTimeout:
+  // the permission itself and every role that has it as a child, directly or not.
+  // Mirrors lila's modules/security/src/main/Permission.scala; keep in sync with it.
+  val chatModRoles = List(
+    "ROLE_CHAT_TIMEOUT",
+    "ROLE_SHADOWBAN",
+    "ROLE_SHUSHER",
+    "ROLE_ADMIN",
+    "ROLE_SUPER_ADMIN",
+  )
 
   implicit val BSONDateTimeHandler: BSONHandler[DateTime] = new BSONHandler[DateTime] {
 

@@ -68,6 +68,12 @@ object Study {
 
 object Team {
   type ID = String
+
+  // lila: lila.team.Team.ChatFor
+  object ChatFor {
+    val LEADERS = 10
+    val MEMBERS = 20
+  }
 }
 
 object Chatroom {
