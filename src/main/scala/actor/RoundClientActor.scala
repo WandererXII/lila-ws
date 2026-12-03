@@ -18,15 +18,7 @@ object RoundClientActor {
   ) {
     def busChans: List[Bus.Chan] =
       Bus.channel.room(room.id) ::
-        player.flatMap(_.tourId).fold(List.empty[Bus.Chan]) { tourId =>
-          List(
-            Bus.channel.tourStanding(tourId),
-            Bus.channel.externalChat(RoomId(tourId)),
-          )
-        } :::
-        player.flatMap(p => p.simulId).fold(List.empty[Bus.Chan]) { extId =>
-          List(Bus.channel.externalChat(RoomId(extId)))
-        } :::
+        player.flatMap(_.tourId).map(Bus.channel.tourStanding).toList :::
         userTv.map(tv => Bus.channel.userTv(tv.value)).toList
   }
 
@@ -154,26 +146,15 @@ object RoundClientActor {
                   lilaIn round LilaIn.WatcherChatSay(state.room.id, _, msg)
                 }
               case Some(p) =>
-                import Game.RoundExt._
-                def extMsg(id: String) = req.userId.map { LilaIn.ChatSay(RoomId(id), _, msg) }
-                p.ext match {
-                  case None =>
-                    lilaIn.round(
-                      LilaIn.PlayerChatSay(state.room.id, req.userId.toLeft(p.color), msg),
-                    )
-                  case Some(Tour(id))  => extMsg(id) foreach lilaIn.tour
-                  case Some(Simul(id)) => extMsg(id) foreach lilaIn.simul
-                }
+                lilaIn.round(
+                  LilaIn.PlayerChatSay(state.room.id, req.userId.toLeft(p.color), msg),
+                )
             }
             Behaviors.same
 
           case ClientOut.ChatTimeout(suspect, reason, text) =>
             deps.req.user foreach { u =>
-              def msg(id: String) = LilaIn.ChatTimeout(RoomId(id), u.id, suspect, reason, text)
-              state.player flatMap { p =>
-                p.tourId.map(msg).map(lilaIn.tour) orElse
-                  p.simulId.map(msg).map(lilaIn.simul)
-              } getOrElse lilaIn.round(msg(state.room.id.value))
+              lilaIn.round(LilaIn.ChatTimeout(state.room.id, u.id, suspect, reason, text))
             }
             Behaviors.same
 
