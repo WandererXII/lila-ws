@@ -69,6 +69,22 @@ final class Mongo(config: Config)(implicit executionContext: ExecutionContext) {
 
   def tourExists(id: Simul.ID): Future[Boolean] = tourColl flatMap idExists(id)
 
+  // Whether the user may use the site chatroom.
+  // Same rules as lila's controllers.Chatroom.get: logged in, not a kid, not engine/boost marked.
+  def chatroomChat(user: Option[User]): Future[Boolean] =
+    user.fold(Future successful false) { u =>
+      userColl flatMap {
+        exists(
+          _,
+          BSONDocument(
+            "_id"   -> u.id,
+            "kid"   -> BSONDocument("$ne" -> true),
+            "marks" -> BSONDocument("$nin" -> BSONArray("engine", "boost")),
+          ),
+        )
+      }
+    }
+
   def studyExists(id: Study.ID): Future[Boolean] = studyColl flatMap idExists(id)
 
   def gameExists(id: Game.Id): Future[Boolean] =

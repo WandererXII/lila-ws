@@ -25,16 +25,19 @@ final class Controller(
 
   def site(req: RequestHeader) =
     WebSocket(req) { sri => user =>
-      Future successful endpoint(
-        name = "site",
-        behavior = (emit: ClientEmit) =>
-          SiteClientActor start {
-            Deps(emit, Req(req, sri, user), services)
-          },
-        credits = 50,
-        interval = 20.seconds,
-      )
+      Future successful siteEndpoint(req, sri, user)
     }
+
+  private def siteEndpoint(req: RequestHeader, sri: Sri, user: Option[User]) =
+    endpoint(
+      name = "site",
+      behavior = (emit: ClientEmit) =>
+        SiteClientActor start {
+          Deps(emit, Req(req, sri, user), services)
+        },
+      credits = 50,
+      interval = 20.seconds,
+    )
 
   def lobby(req: RequestHeader) =
     WebSocket(req) { sri => user =>
@@ -182,20 +185,23 @@ final class Controller(
 
   def chatroom(req: RequestHeader) =
     WebSocket(req) { sri => user =>
-      mongo.troll.is(user) map { isTroll =>
-        endpoint(
-          name = "chatroom",
-          behavior = (emit: ClientEmit) =>
-            ChatroomClientActor
-              .start(
-                RoomActor.State(RoomId(Chatroom.lishogiChatroomId), isTroll),
-                fromVersion(req),
-              ) {
-                Deps(emit, Req(req, sri, user), services)
-              },
-          credits = 30,
-          interval = 20.seconds,
-        )
+      mongo.chatroomChat(user) zip mongo.troll.is(user) map {
+        case (true, isTroll) =>
+          endpoint(
+            name = "chatroom",
+            behavior = (emit: ClientEmit) =>
+              ChatroomClientActor
+                .start(
+                  RoomActor.State(RoomId(Chatroom.lishogiChatroomId), isTroll),
+                  fromVersion(req),
+                ) {
+                  Deps(emit, Req(req, sri, user), services)
+                },
+            credits = 30,
+            interval = 20.seconds,
+          )
+        // not allowed to use the chatroom: plain site socket, without the chatroom room
+        case _ => siteEndpoint(req, sri, user)
       }
     }
 
