@@ -133,9 +133,6 @@ object LilaIn {
     def write = s"r/berserk ${gameId.value} $userId"
   }
 
-  case class RoundHold(fullId: Game.FullId, ip: IpAddress, mean: Int, sd: Int) extends Round {
-    def write = s"r/hold ${fullId.value} ${ip.value} $mean $sd"
-  }
   case class RoundSelfReport(
       fullId: Game.FullId,
       ip: IpAddress,

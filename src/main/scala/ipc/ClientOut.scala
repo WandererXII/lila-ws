@@ -71,7 +71,6 @@ object ClientOut {
   case class RoundPlayerForward(payload: JsValue) extends ClientOutRound
   case class RoundMove(usi: Usi, ply: Int, blur: Boolean, lag: LagMetrics, ackId: Option[Int])
       extends ClientOutRound
-  case class RoundHold(mean: Int, sd: Int)    extends ClientOutRound
   case class RoundBerserk(ackId: Option[Int]) extends ClientOutRound
   case class RoundSelfReport(name: String)    extends ClientOutRound
   case class RoundFlag(color: Color)          extends ClientOutRound
@@ -150,12 +149,6 @@ object ClientOut {
                 blur  = d int "b" contains 1
                 ackId = d int "a"
               } yield RoundMove(usi, ply, blur, parseLag(d), ackId)
-            case "hold" =>
-              for {
-                d    <- o obj "d"
-                mean <- d int "mean"
-                sd   <- d int "sd"
-              } yield RoundHold(mean, sd)
             case "berserk"      => Some(RoundBerserk(o obj "d" flatMap (_ int "a")))
             case "rep"          => o obj "d" flatMap (_ str "n") map RoundSelfReport.apply
             case "flag"         => o str "d" flatMap Color.fromName map RoundFlag.apply
