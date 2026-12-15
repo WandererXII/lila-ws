@@ -61,6 +61,10 @@ object ClientActor {
       case ClientCtrl.ApiDisconnect =>
         // handled by ApiActor only
         Behaviors.same
+
+      case _: ClientCtrl.RoomKick =>
+        // handled by StudyClientActor only
+        Behaviors.same
     }
 
   def sitePing(state: State, deps: Deps, msg: ClientOut.Ping): State = {

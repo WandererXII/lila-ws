@@ -68,6 +68,7 @@ object LilaOut {
   // study
 
   case class RoomIsPresent(reqId: Int, roomId: RoomId, userId: User.ID) extends StudyOut
+  case class RoomKick(roomId: RoomId, userId: User.ID)                  extends StudyOut
 
   // tour
 
@@ -203,6 +204,11 @@ object LilaOut {
         }
 
       case "room/stop" => Some(RoomStop(RoomId(args)))
+
+      case "room/kick" =>
+        get(args, 2) { case Array(roomId, userId) =>
+          Some(RoomKick(RoomId(roomId), userId))
+        }
 
       case "room/present" =>
         get(args, 3) { case Array(reqIdS, roomId, userId) =>

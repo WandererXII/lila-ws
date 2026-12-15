@@ -43,6 +43,10 @@ object TeamClientActor {
               Behaviors.same
             }
 
+          case ClientCtrl.RoomKick(roomId) =>
+            if (roomId == state.room.id) Behaviors.stopped
+            else Behaviors.same
+
           case ctrl: ClientCtrl => socketControl(state.site, ctrl)
 
           // default receive (site)
