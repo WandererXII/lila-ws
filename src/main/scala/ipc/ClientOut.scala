@@ -135,9 +135,9 @@ object ClientOut {
             // study
             case "like" | "setPath" | "deleteNode" | "promote" | "forceVariation" | "setRole" |
                 "kick" | "leave" | "shapes" | "addChapter" | "setChapter" | "editChapter" |
-                "descStudy" | "descChapter" | "deleteChapter" | "clearAnnotations" |
+                "descChapter" | "deleteChapter" | "clearAnnotations" |
                 "sortChapters" | "editStudy" | "setTag" | "setComment" | "deleteComment" |
-                "setGamebook" | "toggleGlyph" | "explorerGame" | "requestAnalysis" | "invite" |
+                "setGamebook" | "toggleGlyph" | "requestAnalysis" | "invite" |
                 "setTopics" | "rematch" | "unbindFromGame" =>
               Some(StudyForward(o))
             // round
