@@ -63,7 +63,7 @@ object ClientActor {
         Behaviors.same
 
       case _: ClientCtrl.RoomKick =>
-        // handled by StudyClientActor only
+        // handled by StudyClientActor and TeamClientActor only
         Behaviors.same
     }
 

@@ -166,6 +166,7 @@ final class LilaHandler(
       case GameFinish(users) => users foreach friendList.stopPlaying
       case LilaBoot          =>
         logger.info("#################### LILA BOOT ####################")
+        roundCrowd.resetBots()
         lila.status.setOnline { () =>
           lila.emit.round(LilaIn.RoomSetVersions(History.round.allVersions))
         }

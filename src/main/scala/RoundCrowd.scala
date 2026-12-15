@@ -58,6 +58,23 @@ final class RoundCrowd(
       )
       .unit
 
+  // lila can't send r/bot/online false for streams that were open when it stopped
+  def resetBots(): Unit =
+    rounds.keySet.forEach { roomId =>
+      rounds
+        .computeIfPresent(
+          roomId,
+          (_, round) =>
+            if (round.bots.forall(0 == _)) round
+            else {
+              val newRound = round.copy(bots = Color.Map(0, 0))
+              publish(roomId, newRound)
+              if (newRound.isEmpty) null else newRound
+            },
+        )
+        .unit
+    }
+
   def getUsers(roomId: RoomId): Set[User.ID] =
     Option(rounds get roomId).fold(Set.empty[User.ID])(_.room.users.keySet)
 
@@ -105,12 +122,15 @@ object RoundCrowd {
   def outputOf(roomId: RoomId, round: RoundState) =
     Output(
       room = RoomCrowd.outputOf(roomId, round.room),
-      players = round.players,
+      players =
+        Color.Map(round.players.sente + round.bots.sente, round.players.gote + round.bots.gote),
     )
 
   case class RoundState(
       room: RoomCrowd.RoomState = RoomCrowd.RoomState(),
       players: Color.Map[Int] = Color.Map(0, 0),
+      // bot API streams, counted apart so a lila restart can clear them
+      bots: Color.Map[Int] = Color.Map(0, 0),
   ) {
     def connect(user: Option[User], player: Option[Color]) =
       copy(
@@ -123,9 +143,8 @@ object RoundCrowd {
         players = player.fold(players)(c => players.update(c, nb => Math.max(0, nb - 1))),
       )
     def botOnline(color: Color, online: Boolean): Option[RoundState] = Some {
-      if (online) connect(None, Some(color))
-      else disconnect(None, Some(color))
+      copy(bots = bots.update(color, nb => if (online) nb + 1 else Math.max(0, nb - 1)))
     }
-    def isEmpty = room.isEmpty && players.forall(1 > _)
+    def isEmpty = room.isEmpty && players.forall(1 > _) && bots.forall(1 > _)
   }
 }
