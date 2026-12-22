@@ -135,6 +135,22 @@ final class Mongo(config: Config)(implicit executionContext: ExecutionContext) {
 
   def studyExists(id: Study.ID): Future[Boolean] = studyColl flatMap idExists(id)
 
+  // Whether the user may use voice chat (palantir): lila's User.canPalantir without the troll mark,
+  // which the room state tracks.
+  def canPalantir(user: User): Future[Boolean] =
+    userColl flatMap {
+      exists(_, BSONDocument("_id" -> user.id, "kid" -> BSONDocument("$ne" -> true)))
+    }
+
+  // In studies, voice chat is for current members only.
+  def canPalantirInStudy(id: Study.ID, user: User): Future[Boolean] =
+    studyColl flatMap {
+      exists(_, BSONDocument("_id" -> id, s"members.${user.id}" -> BSONDocument("$exists" -> true)))
+    } flatMap {
+      case true => canPalantir(user)
+      case _    => Future successful false
+    }
+
   def gameExists(id: Game.Id): Future[Boolean] =
     gameCache getIfPresent id match {
       case None        => gameColl flatMap idExists(id.value)

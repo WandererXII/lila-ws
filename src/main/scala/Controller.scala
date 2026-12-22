@@ -93,7 +93,11 @@ final class Controller(
           endpoint(
             name = "study",
             behavior = (emit: ClientEmit) =>
-              StudyClientActor.start(RoomActor.State(RoomId(id), isTroll), fromVersion(req)) {
+              StudyClientActor.start(
+                RoomActor.State(RoomId(id), isTroll),
+                fromVersion(req),
+                mongo.canPalantirInStudy(id, _),
+              ) {
                 Deps(emit, Req(req, sri, user), services)
               },
             credits = 60,
@@ -112,7 +116,13 @@ final class Controller(
             name = "round/watch",
             behavior = (emit: ClientEmit) =>
               RoundClientActor
-                .start(RoomActor.State(RoomId(id), isTroll), None, userTv, fromVersion(req)) {
+                .start(
+                  RoomActor.State(RoomId(id), isTroll),
+                  None,
+                  userTv,
+                  fromVersion(req),
+                  mongo.canPalantir,
+                ) {
                   Deps(emit, Req(req, sri, user), services)
                 },
             credits = 50,
@@ -134,6 +144,7 @@ final class Controller(
                 Some(player),
                 None,
                 fromVersion(req),
+                mongo.canPalantir,
               ) { Deps(emit, Req(req, sri, user), services) },
             credits = 100,
             interval = 20.seconds,

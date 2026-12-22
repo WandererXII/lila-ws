@@ -1,5 +1,7 @@
 package lila.ws
 
+import scala.concurrent.Future
+
 import akka.actor.typed.Behavior
 import akka.actor.typed.PostStop
 import akka.actor.typed.scaladsl.Behaviors
@@ -14,6 +16,7 @@ object RoundClientActor {
       room: RoomActor.State,
       player: Option[Game.RoundPlayer],
       userTv: Option[UserTv],
+      canPalantir: User => Future[Boolean],
       site: ClientActor.State = ClientActor.State(),
   ) {
     def busChans: List[Bus.Chan] =
@@ -27,10 +30,11 @@ object RoundClientActor {
       player: Option[Game.RoundPlayer],
       userTv: Option[UserTv],
       fromVersion: Option[SocketVersion],
+      canPalantir: User => Future[Boolean],
   )(deps: Deps): Behavior[ClientMsg] =
     Behaviors.setup { ctx =>
       import deps._
-      val state = State(roomState, player, userTv)
+      val state = State(roomState, player, userTv, canPalantir)
       onStart(deps, ctx)
       req.user foreach { users.connect(_, ctx.self) }
       state.busChans foreach { Bus.subscribe(_, ctx.self) }
@@ -172,7 +176,7 @@ object RoundClientActor {
             Behaviors.same
 
           case ClientOut.PalantirPing =>
-            deps.req.user map { Palantir.respondToPing(state.room.id, _) } foreach clientIn
+            Palantir.onPing(state.room, req.user, state.canPalantir)(clientIn)(ctx.executionContext)
             Behaviors.same
 
           // default receive (site)

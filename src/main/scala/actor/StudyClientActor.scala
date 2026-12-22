@@ -1,5 +1,7 @@
 package lila.ws
 
+import scala.concurrent.Future
+
 import akka.actor.typed.Behavior
 import akka.actor.typed.PostStop
 import akka.actor.typed.scaladsl.Behaviors
@@ -13,15 +15,20 @@ object StudyClientActor {
 
   case class State(
       room: RoomActor.State,
+      canPalantir: User => Future[Boolean],
       site: ClientActor.State = ClientActor.State(),
   )
 
-  def start(roomState: RoomActor.State, fromVersion: Option[SocketVersion])(
+  def start(
+      roomState: RoomActor.State,
+      fromVersion: Option[SocketVersion],
+      canPalantir: User => Future[Boolean],
+  )(
       deps: Deps,
   ): Behavior[ClientMsg] =
     Behaviors.setup { ctx =>
       RoomActor.onStart(roomState, fromVersion, deps, ctx)
-      apply(State(roomState), deps)
+      apply(State(roomState, canPalantir), deps)
     }
 
   private def apply(state: State, deps: Deps): Behavior[ClientMsg] =
@@ -65,7 +72,7 @@ object StudyClientActor {
             Behaviors.same
 
           case ClientOut.PalantirPing =>
-            deps.req.user map { Palantir.respondToPing(state.room.id, _) } foreach clientIn
+            Palantir.onPing(state.room, req.user, state.canPalantir)(clientIn)(ctx.executionContext)
             Behaviors.same
 
           // default receive (site)
