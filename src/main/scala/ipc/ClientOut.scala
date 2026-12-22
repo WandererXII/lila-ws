@@ -30,8 +30,6 @@ object ClientOut {
 
   case object MoveLat extends ClientOutSite
 
-  case object Notified extends ClientOutSite
-
   case object FollowingOnline extends ClientOutSite
 
   case class AnaUsi(
@@ -113,7 +111,7 @@ object ClientOut {
               } orElse Some(Ignore) // old apps send empty watch lists
             }
             case "moveLat"           => Some(MoveLat)
-            case "notified"          => Some(Notified)
+            case "notified"          => Some(Ignore) // tabs from before notify/read; drop later
             case "following_onlines" => Some(FollowingOnline)
             case "version_check"     => Some(VersionCheck)
             case "anaUsi"            =>

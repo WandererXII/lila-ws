@@ -97,10 +97,6 @@ object ClientActor {
         Bus.subscribe(Bus.channel.mlat, ctx.self)
         state
 
-      case ClientOut.Notified =>
-        req.userId foreach services.notified.apply
-        state
-
       case ClientOut.FollowingOnline =>
         req.userId foreach { services.friends.start(_, ctx.self, clientIn) }
         state

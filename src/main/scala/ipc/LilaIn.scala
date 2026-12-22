@@ -43,10 +43,6 @@ object LilaIn {
     def write = s"tell/user $userId ${Json.stringify(payload)}"
   }
 
-  case class NotifiedBatch(userIds: Iterable[User.ID]) extends Site {
-    def write = s"notified/batch ${commas(userIds)}"
-  }
-
   case class Lags(value: Map[User.ID, Int]) extends Site {
     def write = s"lags ${commas(value.map { case (user, lag) => s"$user:$lag" })}"
   }
