@@ -77,22 +77,34 @@ final class Mongo(config: Config)(implicit executionContext: ExecutionContext) {
       case None      => Future successful None
       case Some(doc) =>
         user.fold(Future successful false) { u =>
-          doc.getAsOpt[Int]("chat") match {
-            case Some(Team.ChatFor.LEADERS) =>
-              if (doc.getAsOpt[List[User.ID]]("leaders").exists(_ contains u.id))
-                Future successful true
-              else isChatMod(u)
-            // members of disabled teams don't count as members in lila
-            case Some(Team.ChatFor.MEMBERS) if doc.getAsOpt[Boolean]("enabled") contains true =>
-              teamMemberColl flatMap idExists(s"${u.id}@$id") flatMap {
-                case true => Future successful true
-                case _    => isChatMod(u)
-              }
-            case Some(Team.ChatFor.MEMBERS) => isChatMod(u)
-            case _                          => Future successful false
+          // lila shows no team chat to kids
+          isKid(u) flatMap {
+            case true => Future successful false
+            case _    => teamChat(doc, id, u)
           }
         } map Some.apply
     }
+
+  private def teamChat(doc: BSONDocument, id: Team.ID, u: User): Future[Boolean] =
+    doc.getAsOpt[Int]("chat") match {
+      // closed teams have no chat for their leaders and members in lila
+      case Some(Team.ChatFor.LEADERS | Team.ChatFor.MEMBERS)
+          if !doc.getAsOpt[Boolean]("enabled").contains(true) =>
+        isChatMod(u)
+      case Some(Team.ChatFor.LEADERS) =>
+        if (doc.getAsOpt[List[User.ID]]("leaders").exists(_ contains u.id))
+          Future successful true
+        else isChatMod(u)
+      case Some(Team.ChatFor.MEMBERS) =>
+        teamMemberColl flatMap idExists(s"${u.id}@$id") flatMap {
+          case true => Future successful true
+          case _    => isChatMod(u)
+        }
+      case _ => Future successful false
+    }
+
+  private def isKid(user: User): Future[Boolean] =
+    userColl flatMap { exists(_, BSONDocument("_id" -> user.id, "kid" -> true)) }
 
   def tourExists(id: Simul.ID): Future[Boolean] = tourColl flatMap idExists(id)
 
