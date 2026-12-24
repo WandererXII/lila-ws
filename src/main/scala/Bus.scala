@@ -31,7 +31,6 @@ object Bus {
     def userTv(userId: User.ID)   = s"userTv/$userId"
     def room(id: RoomId)          = s"room/${id.value}"
     def tourStanding(id: Tour.ID) = s"tour-standing/$id"
-    def externalChat(id: RoomId)  = s"external-chat/${id.value}"
   }
 
   def size                     = impl.size
