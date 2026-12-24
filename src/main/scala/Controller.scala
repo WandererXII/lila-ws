@@ -3,6 +3,7 @@ package lila.ws
 import scala.concurrent.ExecutionContext
 import scala.concurrent.Future
 import scala.concurrent.duration._
+import scala.jdk.CollectionConverters._
 
 import com.typesafe.config.Config
 import com.typesafe.scalalogging.Logger
@@ -240,17 +241,12 @@ final class Controller(
       "ionic://localhost",     // ios
       "capacitor://localhost", // capacitor (ios next)
       "http://localhost",      // android
-      "http://localhost:8080", // local dev
-      "http://localhost:8100", // local dev
-      "http://localhost:9663", // lila dev
-      "http://localhost:9000", // lila dev
       "http://socket1.lishogi.org",
       "http://lishogi.org",
       "https://socket1.lishogi.org",
       "https://lishogi.org",
-      "http://l.org", // lila dev
       "file://",
-    )
+    ) ++ config.getStringList("csrf.devOrigins").asScala
 
     def check(req: RequestHeader)(f: => Response): Response = {
       req.origin match {
