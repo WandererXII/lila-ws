@@ -133,10 +133,10 @@ object ClientOut {
             // study
             case "like" | "setPath" | "deleteNode" | "promote" | "forceVariation" | "setRole" |
                 "kick" | "leave" | "shapes" | "addChapter" | "setChapter" | "editChapter" |
-                "descChapter" | "deleteChapter" | "clearAnnotations" |
-                "sortChapters" | "editStudy" | "setTag" | "setComment" | "deleteComment" |
-                "setGamebook" | "toggleGlyph" | "requestAnalysis" | "invite" |
-                "setTopics" | "rematch" | "unbindFromGame" =>
+                "descChapter" | "deleteChapter" | "clearAnnotations" | "sortChapters" |
+                "editStudy" | "setTag" | "setComment" | "deleteComment" | "setGamebook" |
+                "toggleGlyph" | "requestAnalysis" | "invite" | "setTopics" | "rematch" |
+                "unbindFromGame" =>
               Some(StudyForward(o))
             // round
             case "usi" =>

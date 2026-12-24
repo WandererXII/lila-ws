@@ -90,8 +90,8 @@ final class LilaHandler(
 
   private val teamHandler: Emit[LilaOut] = {
     case RoomKick(roomId, userId) => users.tellOne(userId, ClientCtrl.RoomKick(roomId))
-    case LilaBoot => roomBoot(_.idFilter.team, lila.emit.team)
-    case msg      => roomHandler(msg)
+    case LilaBoot                 => roomBoot(_.idFilter.team, lila.emit.team)
+    case msg                      => roomHandler(msg)
   }
 
   private val challengeHandler: Emit[LilaOut] = {
@@ -131,8 +131,8 @@ final class LilaHandler(
     case LilaOut.RoomIsPresent(reqId, roomId, userId) =>
       lila.emit.study(LilaIn.ReqResponse(reqId, roomCrowd.isPresent(roomId, userId).toString))
     case RoomKick(roomId, userId) => users.tellOne(userId, ClientCtrl.RoomKick(roomId))
-    case LilaBoot => roomBoot(_.idFilter.study, lila.emit.study)
-    case msg      => roomHandler(msg)
+    case LilaBoot                 => roomBoot(_.idFilter.study, lila.emit.study)
+    case msg                      => roomHandler(msg)
   }
 
   private val roundHandler: Emit[LilaOut] = {
